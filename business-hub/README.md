@@ -50,6 +50,16 @@ See [WhatsApp Trigger setup](https://docs.n8n.io/integrations/builtin/trigger-no
 
 Enable the **Friday lead activity** node, set `spreadsheet_id`, attach Google Sheets OAuth2 to **Read Leads for weekly report**, turn off sample mode, and set `enable_weekly_report` to true. Publishing enables the Friday 6 PM schedule in `Asia/Kolkata`. Review **Weekly Leads report** in the n8n execution output. It counts distinct place IDs seen during the prior seven days and how many currently have research briefs. The report reads Sheets and makes no outbound message or AI call.
 
+## Approval Inbox
+
+Set `save_drafts` to true and set `spreadsheet_id` in **Configure request**. In that spreadsheet, create a tab named `Raksha DraftReview`. Add these tab-separated headers to row 1, then bind Google Sheets OAuth2 on **Append to Approval Inbox**.
+
+```text
+Draft ID	Department	Title	Draft	Status	Created UTC	Lead ID
+```
+
+Live Sales, Support and Marketing drafts append as `Pending`. Edit the **Draft** cell if needed, then set **Status** to `Approved` or `Rejected`. You can configure a dropdown for the three statuses in Google Sheets. The status records your review. Customer delivery remains manual, even after approval. Sample mode creates no review rows. Re-running a request creates a new review item.
+
 ## Contributing
 
 For a focused change, edit your department route or a [standalone template](../README.md) and include a sample input and expected output. See the [contribution guide](../CONTRIBUTING.md). This directory is available under the [MIT License](LICENSE).

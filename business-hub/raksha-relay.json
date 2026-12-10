@@ -133,6 +133,12 @@
               "name": "enable_weekly_report",
               "value": false,
               "type": "boolean"
+            },
+            {
+              "id": "991b6b68-9b26-42c4-88cd-000000000001",
+              "name": "save_drafts",
+              "value": false,
+              "type": "boolean"
             }
           ]
         },
@@ -1069,6 +1075,160 @@
         "textBody": "={{ String($json.report).slice(0, 3500) }}",
         "additionalFields": {}
       }
+    },
+    {
+      "name": "Queue draft for approval?",
+      "id": "991b6b68-9b26-42c4-88cd-000000000002",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "991b6b68-9b26-42c4-88cd-000000000010",
+              "leftValue": "={{ $('CEO Router').first().json.save_drafts && ['sales','support','marketing'].includes($('CEO Router').first().json.department) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2890,
+        1160
+      ]
+    },
+    {
+      "name": "Prepare approval row",
+      "id": "991b6b68-9b26-42c4-88cd-000000000003",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const request = $('CEO Router').first().json;\nconst input = $input.first().json;\nif (!request.spreadsheet_id.trim() || request.spreadsheet_id === 'YOUR_SPREADSHEET_ID') {\n  throw Error('Configure spreadsheet_id before queuing drafts.');\n}\nconst created = new Date().toISOString();\nconst department = request.department;\nreturn [{ json: {\n  'Draft ID': 'raksha-' + $execution.id,\n  Department: department,\n  Title: input.lead?.name ? 'Outreach: ' + input.lead.name : department + ' draft',\n  Draft: input.report,\n  Status: 'Pending',\n  'Created UTC': created,\n  'Lead ID': input.lead?.id ?? '',\n} }];"
+      },
+      "position": [
+        3110,
+        1160
+      ]
+    },
+    {
+      "name": "Append to Approval Inbox",
+      "id": "991b6b68-9b26-42c4-88cd-000000000004",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('CEO Router').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Raksha DraftReview"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Draft ID": "={{ $json[\"Draft ID\"] }}",
+            "Department": "={{ $json[\"Department\"] }}",
+            "Title": "={{ $json[\"Title\"] }}",
+            "Draft": "={{ $json[\"Draft\"] }}",
+            "Status": "={{ $json[\"Status\"] }}",
+            "Created UTC": "={{ $json[\"Created UTC\"] }}",
+            "Lead ID": "={{ $json[\"Lead ID\"] }}"
+          },
+          "schema": [
+            {
+              "id": "Draft ID",
+              "displayName": "Draft ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Draft",
+              "displayName": "Draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created UTC",
+              "displayName": "Created UTC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "position": [
+        3330,
+        1160
+      ]
     }
   ],
   "connections": {
@@ -1261,6 +1421,11 @@
             "node": "Save selected lead?",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Queue draft for approval?",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1439,6 +1604,11 @@
             "node": "Reply to authenticated owner?",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Queue draft for approval?",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1475,6 +1645,29 @@
           }
         ],
         []
+      ]
+    },
+    "Queue draft for approval?": {
+      "main": [
+        [
+          {
+            "node": "Prepare approval row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Prepare approval row": {
+      "main": [
+        [
+          {
+            "node": "Append to Approval Inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

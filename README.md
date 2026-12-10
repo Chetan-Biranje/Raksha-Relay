@@ -1,6 +1,6 @@
 # Raksha Relay
 
-**Start here:** Import the [Business Hub](business-hub/README.md) once to use seven department routes, including integrated Sales, optional owner WhatsApp commands, and a Friday Leads report.
+**Start here:** Import the [Business Hub](business-hub/README.md) once to use seven department routes, including integrated Sales, optional owner WhatsApp commands, an Approval Inbox, and a Friday Leads report.
 
 Raksha Relay organizes two collections of n8n workflow templates originally provided by Kaamchor AI.
 
