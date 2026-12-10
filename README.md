@@ -14,3 +14,9 @@ Import a workflow JSON into n8n and follow its setup note. Configure your own cr
 ## Tapline research and content
 
 - [Research and content workflows](tapline/research-and-content/README.md) adds Lead Researcher, Sales Brief, Competitor Watch, Review Insights, and Video to Posts. These workflows have a no-credential sample mode and a directory-scoped MIT license.
+
+## Contributing
+
+Contributions to workflows and documentation are welcome. Read the [contribution guide](CONTRIBUTING.md), [report a bug or request a workflow](https://github.com/Chetan-Biranje/Raksha-Relay/issues/new/choose), or review the [security reporting policy](SECURITY.md).
+
+Run `python3 scripts/validate_workflows.py` before opening a pull request. It checks the workflow JSON and connections without running any automation.

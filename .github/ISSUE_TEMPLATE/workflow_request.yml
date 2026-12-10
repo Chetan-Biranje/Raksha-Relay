@@ -1,0 +1,20 @@
+name: Workflow request
+description: Suggest a new workflow or improvement
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should the workflow do?
+      description: Include its trigger, inputs, and expected outputs.
+    validations:
+      required: true
+  - type: textarea
+    id: services
+    attributes:
+      label: Services and side effects
+      description: List APIs, writes, messages, or credit usage if known.
+  - type: textarea
+    id: example
+    attributes:
+      label: Example input and output
+      description: Use fictional or anonymized data.

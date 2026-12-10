@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a workflow or setup problem
+body:
+  - type: input
+    id: workflow
+    attributes:
+      label: Workflow name or file path
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: n8n version
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Use sample inputs and redact credentials and personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected result and actual result
+    validations:
+      required: true
