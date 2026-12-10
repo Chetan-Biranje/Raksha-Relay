@@ -1,14 +1,24 @@
 # Raksha Relay Business Hub
 
-Import [raksha-relay.json](raksha-relay.json) once into n8n. This first release includes the Sales route with a manual trigger. The CEO Router validates and dispatches the Sales request. It does not require an AI classifier.
+Import [raksha-relay.json](raksha-relay.json) once in n8n. Choose a department in **Configure request**.
 
-**Sales path:** Tapline Maps search → one selected business → Tapline Brave research → Claude Sales Brief and outreach draft → optional Google Sheets upsert. The draft is available for review in n8n.
+| Department | What this hub does |
+| --- | --- |
+| Sales | Finds businesses through Tapline Maps, researches one chosen lead through Tapline Brave, and drafts outreach with Claude. Optional manual runs save the lead and draft to Sheets. |
+| Support | Summarizes a supplied issue and drafts a reply for review. |
+| Marketing | Drafts a headline, caption, and call to action from supplied offer notes. |
+| Finance | Summarizes supplied invoices and payment figures for review. |
+| HR | Drafts onboarding checklists and staff coordination notes. |
+| Operations | Prioritizes actions from supplied stock, delivery, or task notes. |
+| Research | Summarizes supplied evidence and cites the links provided. |
+
+Sales uses live Tapline integrations. The six other department routes take `department_notes` as input and return drafts, with no direct access to departmental systems. Both optional trigger nodes are disabled by default. The existing individual workflow collections are available from the [repository README](../README.md).
 
 ## Run the sample
 
 1. Download the JSON and use **Import from File** in n8n.
 2. Open **Configure request**. Leave `department` as `sales` and `sample_mode` enabled.
-3. Select **Execute Workflow**, then open **Sample Sales Brief**. The synthetic example makes no external requests or writes.
+3. Select **Execute Workflow**, then open **Sample Sales Brief**. For another department, change `department` and open **Sample department output**. The synthetic example makes no external requests or writes.
 
 ## Run Sales with live data
 
@@ -21,8 +31,25 @@ Import [raksha-relay.json](raksha-relay.json) once into n8n. This first release 
    Place ID	Business	Address	Website	Business phone	Rating	Review count	Maps URL	Search query	Last seen (UTC)	Research brief	Research sources
    ```
 
+
+
+## Run another department
+
+Set `department` to `support`, `marketing`, `finance`, `hr`, `operations`, or `research`. Fill in `department_notes`, bind a Claude Header Auth credential to **Draft department response with Claude**, and turn off sample mode. Review **Department draft for review**. Use redacted inputs suited for your Claude account.
+
+## Enable owner WhatsApp commands
+
+1. Connect the WhatsApp Trigger OAuth credential to **WhatsApp owner command** and the WhatsApp Business Cloud sending credential to **Send owner WhatsApp reply**. Use a dedicated Meta app if another active workflow already uses its webhook.
+2. In **Configure request**, set `owner_phone` to the allowed sender's international number with digits only and `whatsapp_phone_number_id` to the Meta Phone Number ID for the same incoming number.
+3. Enable the **WhatsApp owner command** node, turn off sample mode, set `enable_whatsapp` to true, and publish on an n8n instance with a reachable webhook. Bind the Tapline and Claude credentials for the departments you intend to use. Start with a message from your own allowed number such as `sales: solar installers in Kolhapur` or `support: the customer says the technician missed the appointment`.
+4. Confirm that the reply arrives only for the configured owner and matching Meta Phone Number ID. The hub replies to the owner within the inbound conversation. Customer outreach only appears as a draft.
+
+See [WhatsApp Trigger setup](https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.whatsapptrigger/).
+
+## Enable the Friday Leads report
+
+Enable the **Friday lead activity** node, set `spreadsheet_id`, attach Google Sheets OAuth2 to **Read Leads for weekly report**, turn off sample mode, and set `enable_weekly_report` to true. Publishing enables the Friday 6 PM schedule in `Asia/Kolkata`. Review **Weekly Leads report** in the n8n execution output. It counts distinct place IDs seen during the prior seven days and how many currently have research briefs. The report reads Sheets and makes no outbound message or AI call.
+
 ## Contributing
 
-The [Lead Finder](../tapline/lead-finder/README.md), [Lead Researcher and Sales Brief](../tapline/research-and-content/README.md), and the Hub can be reviewed independently. Explain any change that should also carry over to the Hub in your pull request. To add another department, extend the CEO Router and add a dedicated route, sample input, and expected output on this canvas. WhatsApp, scheduled triggers, and the six other departments are outside this release.
-
-This directory is available under the [MIT License](LICENSE).
+For a focused change, edit your department route or a [standalone template](../README.md) and include a sample input and expected output. See the [contribution guide](../CONTRIBUTING.md). This directory is available under the [MIT License](LICENSE).
