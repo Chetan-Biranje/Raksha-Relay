@@ -1,5 +1,7 @@
 # Raksha Relay
 
+**Start here:** Import the [Business Hub](business-hub/README.md) once to run the integrated Sales route with Lead Finder, lead research, and a Sales Brief.
+
 Raksha Relay organizes two collections of n8n workflow templates originally provided by Kaamchor AI.
 
 - `MAP2_20_agents/` contains 20 individual workflows and a bonus canvas with 12 connected workflows and a manager report.
