@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW_DIRS = ("MAP2_20_agents", "MAP3_50_agents", "tapline", "business-hub")
+WORKFLOW_DIRS = ("tapline", "business-hub")
 
 
 def validate(path):

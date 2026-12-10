@@ -12,7 +12,7 @@ Import [raksha-relay.json](raksha-relay.json) once in n8n. Choose a department i
 | Operations | Prioritizes actions from supplied stock, delivery, or task notes. |
 | Research | Summarizes supplied evidence and cites the links provided. |
 
-Sales uses live Tapline integrations. The six other department routes take `department_notes` as input and return drafts, with no direct access to departmental systems. Both optional trigger nodes are disabled by default. The existing individual workflow collections are available from the [repository README](../README.md).
+Sales uses live Tapline integrations. The six other department routes take `department_notes` as input and return drafts, with no direct access to departmental systems. Both optional trigger nodes are disabled by default. Standalone Tapline workflows are available from the [repository README](../README.md).
 
 ## Run the sample
 
