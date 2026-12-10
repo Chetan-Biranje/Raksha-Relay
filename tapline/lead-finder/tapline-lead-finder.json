@@ -1,0 +1,304 @@
+{
+  "name": "Raksha Relay · Tapline Lead Finder",
+  "nodes": [
+    {
+      "id": "19a2e026-1cfb-47b1-9aae-000000000001",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "19a2e026-1cfb-47b1-9aae-000000000002",
+      "name": "Configure search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        260
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "19a2e026-1cfb-47b1-9aae-000000000010",
+              "name": "query",
+              "type": "string",
+              "value": "solar installers in Kolhapur, Maharashtra, India"
+            },
+            {
+              "id": "19a2e026-1cfb-47b1-9aae-000000000011",
+              "name": "region",
+              "type": "string",
+              "value": "in"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "19a2e026-1cfb-47b1-9aae-000000000003",
+      "name": "Search Google Maps via Tapline",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        260
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.tapline.sh/v1/google-maps/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.query.trim() }}"
+            },
+            {
+              "name": "gl",
+              "value": "={{ $json.region.trim().toLowerCase() }}"
+            },
+            {
+              "name": "hl",
+              "value": "en"
+            },
+            {
+              "name": "limit",
+              "value": "20"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "19a2e026-1cfb-47b1-9aae-000000000004",
+      "name": "Normalize leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        260
+      ],
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\nif (!Array.isArray(response.results)) {\n  throw new Error('Tapline response did not contain a results array.');\n}\n\nconst search = $('Configure search').first().json.query;\nconst seenAt = new Date().toISOString();\nconst seen = new Set();\nconst rows = [];\n\nfor (const place of response.results) {\n  if (!place || typeof place.name !== 'string' || !place.name.trim()) continue;\n\n  const id = place.place_id || place.feature_id || place.cid;\n  if (!id || seen.has(String(id))) continue;\n  seen.add(String(id));\n\n  rows.push({\n    json: {\n      'Place ID': String(id),\n      'Business': place.name,\n      'Address': place.address ?? '',\n      'Website': place.website?.url ?? '',\n      'Business phone': place.phone?.e164 ?? place.phone?.number ?? '',\n      'Rating': place.rating ?? '',\n      'Review count': place.review_count ?? '',\n      'Maps URL': place.url ?? '',\n      'Search query': search,\n      'Last seen (UTC)': seenAt,\n    },\n  });\n}\n\nreturn rows;"
+      }
+    },
+    {
+      "id": "19a2e026-1cfb-47b1-9aae-000000000005",
+      "name": "Save leads to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        260
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Place ID": "={{ $json[\"Place ID\"] }}",
+            "Business": "={{ $json[\"Business\"] }}",
+            "Address": "={{ $json[\"Address\"] }}",
+            "Website": "={{ $json[\"Website\"] }}",
+            "Business phone": "={{ $json[\"Business phone\"] }}",
+            "Rating": "={{ $json[\"Rating\"] }}",
+            "Review count": "={{ $json[\"Review count\"] }}",
+            "Maps URL": "={{ $json[\"Maps URL\"] }}",
+            "Search query": "={{ $json[\"Search query\"] }}",
+            "Last seen (UTC)": "={{ $json[\"Last seen (UTC)\"] }}"
+          },
+          "matchingColumns": [
+            "Place ID"
+          ],
+          "schema": [
+            {
+              "id": "Place ID",
+              "displayName": "Place ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business",
+              "displayName": "Business",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business phone",
+              "displayName": "Business phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Review count",
+              "displayName": "Review count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Maps URL",
+              "displayName": "Maps URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Search query",
+              "displayName": "Search query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last seen (UTC)",
+              "displayName": "Last seen (UTC)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      }
+    },
+    {
+      "id": "19a2e026-1cfb-47b1-9aae-000000000006",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -40
+      ],
+      "parameters": {
+        "content": "## Tapline Lead Finder\n1. Edit the query and region in **Configure search**.\n2. Select an n8n Header Auth credential with header `X-API-Key` in the Tapline node.\n3. Set your spreadsheet and Google Sheets credential. Copy the column headers from the repository setup guide.\n4. Execute manually. One search page of up to 20 results is requested per run.",
+        "width": 500,
+        "height": 240
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Configure search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure search": {
+      "main": [
+        [
+          {
+            "node": "Search Google Maps via Tapline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Google Maps via Tapline": {
+      "main": [
+        [
+          {
+            "node": "Normalize leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize leads": {
+      "main": [
+        [
+          {
+            "node": "Save leads to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
