@@ -19,3 +19,7 @@ Configure your own n8n credentials and replace the `YOUR_...` placeholders befor
 Contributions to workflows and documentation are welcome. Read the [contribution guide](CONTRIBUTING.md), [report a bug or request a workflow](https://github.com/Chetan-Biranje/Raksha-Relay/issues/new/choose), or review the [security reporting policy](SECURITY.md).
 
 Run `python3 scripts/validate_workflows.py` before opening a pull request. It checks the workflow JSON and connections without running any automation.
+
+## AI assistance
+
+AI tools may assist with work in this repository. Contributors should review and verify AI-assisted changes before submitting them.
