@@ -10,3 +10,7 @@ Import a workflow JSON into n8n and follow its setup note. Configure your own cr
 ## Tapline integrations
 
 - [Tapline Lead Finder](tapline/lead-finder/README.md) searches Google Maps and saves leads to Google Sheets. The [MIT license](tapline/lead-finder/LICENSE) applies to the files in the Lead Finder directory.
+
+## Tapline research and content
+
+- [Research and content workflows](tapline/research-and-content/README.md) adds Lead Researcher, Sales Brief, Competitor Watch, Review Insights, and Video to Posts. These workflows have a no-credential sample mode and a directory-scoped MIT license.
